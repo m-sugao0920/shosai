@@ -25,6 +25,10 @@
 @media(min-width:651px){#shelf{width:95vw;max-width:none;max-height:94dvh;padding:28px 32px}#bookList{grid-template-columns:repeat(auto-fit,minmax(185px,1fr));gap:28px 22px}.cover-art{max-width:310px}.book-card .shelf-blurb{max-width:310px;font-size:16px}.book-label{font-size:1.1rem}#contents{width:min(1100px,94vw);max-height:94dvh}.detail{grid-template-columns:220px 1fr}.paper{max-width:none}footer{max-width:none}.detail .cover-penname{font-size:10px}}
 @media(min-width:1350px){#bookList{grid-template-columns:repeat(6,minmax(0,1fr))}}
 @media(max-width:650px){#bookList{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.has-chapter-audio{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px}
+.chapter-audio{display:inline-flex;align-items:center;justify-content:center;min-height:42px;padding:7px 12px;border:1px solid currentColor;border-radius:8px;color:inherit;text-decoration:none}
+.chapter-audio:hover{text-decoration:underline}
+@media(max-width:450px){.has-chapter-audio{grid-template-columns:1fr}.chapter-audio{justify-self:start}}
 </style></head><body data-color="cream">
 <header><h1 id="heading">小さな書斎</h1><div class="tools"><button id="shelfButton">本棚</button><button id="currentContents">目次</button><details id="readingSettings"><summary>設定</summary><div class="settings-panel"><select id="size" aria-label="文字サイズ"><option value="20">文字 小</option><option value="24" selected>文字 中</option><option value="28">文字 大</option><option value="32">文字 特大</option></select><select id="color" aria-label="背景の色"><option value="cream">背景 クリーム</option><option value="white">背景 白</option><option value="green">背景 薄緑</option><option value="night">背景 夜</option></select><button id="finish">しおりを挟んで終了</button></div></details></div></header>
 <main class="book-area"><div class="paper" id="paper"><article id="reader" tabindex="0" aria-label="小説本文"></article></div></main><footer><button id="next">← 次のページ</button><div class="info"><small id="position" aria-live="polite"></small><br><small id="saved" aria-live="polite"></small><br><button id="nextChapter" hidden>次の章へ →</button></div><button id="prev">前のページ →</button></footer><p class="hint"><small>←キーで次へ・→キーで前へ ／ 携帯は右へスワイプで次へ</small></p>
@@ -57,7 +61,23 @@ async function readChapter(chapter,fromStart=false){if(fromStart){mark();delete 
 
 function genreLabels(volume){const wrap=document.createElement('span');wrap.className='genre-labels';for(const name of volume.genres||[]){const tag=document.createElement('span');tag.className='genre-tag';tag.textContent=name;wrap.append(tag)}return wrap}
 function fillIntroduction(volume){const intro=$('bookIntroduction');intro.replaceChildren();intro.hidden=!volume.synopsis&&!volume.highlights?.length;if(intro.hidden)return;const genre=genreLabels(volume);genre.setAttribute('aria-label','ジャンル');intro.append(genre);if(volume.synopsis){const heading=document.createElement('h3'),text=document.createElement('p');heading.textContent='あらすじ';text.textContent=volume.synopsis;intro.append(heading,text)}if(volume.highlights?.length){const heading=document.createElement('h3'),list=document.createElement('ul');heading.textContent='読みどころ';list.className='highlights';for(const item of volume.highlights){const li=document.createElement('li'),title=document.createElement('h4'),text=document.createElement('p');title.textContent=item.title;text.textContent=item.text;li.append(title,text);list.append(li)}intro.append(heading,list)}}
-function showContents(volume,index=0){$('introDetails').open=false;$('introDetails').hidden=!volume.synopsis&&!volume.highlights?.length;fillIntroduction(volume);selectedVolume=volume;$('detailCover').replaceChildren(makeCover(volume,index));$('detailTitle').textContent=volume.title;$('detailDescription').textContent=volume.description;$('chapterList').replaceChildren();for(const [i,ch] of volume.chapters.entries()){const li=document.createElement('li'),button=document.createElement('button'),label=document.createElement('span'),note=document.createElement('small');label.textContent=ch.chapterTitle||(volume.id==='sample-volume'?(i===0?'第一話　本を開く':'第二話　次の物語へ'):ch.title);note.textContent=state.marks[ch.id]?'しおりあり':'未読';button.append(label,note);button.onclick=()=>readChapter(ch);li.append(button);$('chapterList').append(li)}const resume=resumeChapter(volume);$('continueBook').textContent=state.marks[resume.id]?'しおりから読む':'最初から読む';$('continueBook').onclick=()=>readChapter(resume);$('firstChapter').onclick=()=>readChapter(volume.chapters[0],true);if($('shelf').open)$('shelf').close();$('contents').showModal()}
+const CHAPTER_AUDIO = {
+  'baikamo-20261102-ch01': 'https://youtu.be/yvmuSY4qK2A',
+};
+function showContents(volume,index=0){$('introDetails').open=false;$('introDetails').hidden=!volume.synopsis&&!volume.highlights?.length;fillIntroduction(volume);selectedVolume=volume;$('detailCover').replaceChildren(makeCover(volume,index));$('detailTitle').textContent=volume.title;$('detailDescription').textContent=volume.description;$('chapterList').replaceChildren();for(const [i,ch] of volume.chapters.entries()){const li=document.createElement('li'),button=document.createElement('button'),label=document.createElement('span'),note=document.createElement('small');label.textContent=ch.chapterTitle||(volume.id==='sample-volume'?(i===0?'第一話　本を開く':'第二話　次の物語へ'):ch.title);note.textContent=state.marks[ch.id]?'しおりあり':'未読';button.append(label,note);button.onclick=()=>readChapter(ch);li.append(button);
+const audioUrl = CHAPTER_AUDIO[ch.id];
+if (audioUrl) {
+  const audioLink = document.createElement('a');
+  audioLink.className = 'chapter-audio';
+  audioLink.href = audioUrl;
+  audioLink.target = '_blank';
+  audioLink.rel = 'noopener noreferrer';
+  audioLink.textContent = '朗読を聴く（YouTube）';
+  audioLink.setAttribute('aria-label', label.textContent + 'の朗読を聴く（YouTube、別タブ）');
+  li.classList.add('has-chapter-audio');
+  li.append(audioLink);
+}
+$('chapterList').append(li)}const resume=resumeChapter(volume);$('continueBook').textContent=state.marks[resume.id]?'しおりから読む':'最初から読む';$('continueBook').onclick=()=>readChapter(resume);$('firstChapter').onclick=()=>readChapter(volume.chapters[0],true);if($('shelf').open)$('shelf').close();$('contents').showModal()}
 
 function persist(){try{localStorage.setItem(KEY,JSON.stringify(state));storageOK=true;return true}catch{storageOK=false;$('saved').textContent='保存できません。端末の空き容量・設定をご確認ください';return false}}
 function mark(){if(!current||!pages.length||busy)return;state.active=current.id;state.marks[current.id]={offset:pages[page].start,finished:page===pages.length-1,date:Date.now()};persist()}
