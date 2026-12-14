@@ -28,7 +28,12 @@
 .has-chapter-audio{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px}
 .chapter-audio{display:inline-flex;align-items:center;justify-content:center;min-height:42px;padding:7px 12px;border:1px solid currentColor;border-radius:8px;color:inherit;text-decoration:none}
 .chapter-audio:hover{text-decoration:underline}
-@media(max-width:450px){.has-chapter-audio{grid-template-columns:1fr}.chapter-audio{justify-self:start}}
+@media(max-width:450px){
+  .chapter-list .has-chapter-audio{grid-template-columns:minmax(0,1fr);gap:0;border:1px solid color-mix(in srgb,currentColor 25%,transparent);border-radius:8px}
+  .chapter-list .has-chapter-audio > button{border:0;background:transparent;box-shadow:none}
+  .chapter-list .chapter-audio{justify-self:start;margin:0 14px 10px;padding:4px 0;border:0;min-height:44px;text-decoration:underline;text-underline-offset:.2em}
+  .chapter-list .has-chapter-audio > :focus-visible{outline-offset:-2px}
+}
 </style></head><body data-color="cream">
 <header><h1 id="heading">小さな書斎</h1><div class="tools"><button id="shelfButton">本棚</button><button id="currentContents">目次</button><details id="readingSettings"><summary>設定</summary><div class="settings-panel"><select id="size" aria-label="文字サイズ"><option value="20">文字 小</option><option value="24" selected>文字 中</option><option value="28">文字 大</option><option value="32">文字 特大</option></select><select id="color" aria-label="背景の色"><option value="cream">背景 クリーム</option><option value="white">背景 白</option><option value="green">背景 薄緑</option><option value="night">背景 夜</option></select><button id="finish">しおりを挟んで終了</button></div></details></div></header>
 <main class="book-area"><div class="paper" id="paper"><article id="reader" tabindex="0" aria-label="小説本文"></article></div></main><footer><button id="next">← 次のページ</button><div class="info"><small id="position" aria-live="polite"></small><br><small id="saved" aria-live="polite"></small><br><button id="nextChapter" hidden>次の章へ →</button></div><button id="prev">前のページ →</button></footer><p class="hint"><small>←キーで次へ・→キーで前へ ／ 携帯は右へスワイプで次へ</small></p>
