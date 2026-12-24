@@ -2,6 +2,7 @@
 <html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>小さな書斎｜すがおもといの小説・朗読作品集</title>
 <meta name="description" content="すがおもといのオリジナル小説を無料で読める「小さな書斎」。家族、恋愛、ミステリー、静岡・三島を舞台にした物語など7作品。縦書き読書と一部作品の朗読を楽しめます。">
 <meta name="author" content="すがおもとい">
+<link rel="icon" type="image/png" href="shosai-icon.png">
 <link rel="canonical" href="https://m-sugao0920.github.io/shosai/">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="小さな書斎">
@@ -53,6 +54,34 @@
 .book-with-promo .promo-link{display:flex;width:100%;max-width:310px;margin:8px auto 0}
 #detailPromo:not(:empty){margin:12px 0 0}
 .seo-links{margin:16px 0;color:var(--muted);font-size:16px;line-height:1.8}.seo-links summary{cursor:pointer}.seo-links a{color:var(--ink);text-underline-offset:3px}.seo-links ul{padding-left:1.4em}
+
+/* Shelf branding only: the vertical reader and its controls are unchanged. */
+#shelf{background:var(--paper);border-color:var(--line);overscroll-behavior:contain}
+.shelf-brand-banner{display:block;width:100%;height:clamp(165px,20vw,300px);object-fit:cover;object-position:50% 49%;border-radius:8px}
+.shelf-brand{margin:0 0 10px}
+.shelf-brand-intro{display:flex;align-items:center;gap:17px;padding:18px 2px 15px}
+.shelf-brand-icon{width:74px;height:74px;flex:none;border-radius:50%;border:1px solid var(--line)}
+.shelf-brand-intro h2{font-size:1.25rem;font-weight:normal;letter-spacing:.08em;margin:0 0 5px;line-height:1.4}
+.shelf-brand-intro p{margin:0;font-size:.92rem;line-height:1.65;color:var(--muted)}
+.shelf-brand-nav{display:flex;flex-wrap:wrap;gap:8px 12px;padding:0 0 16px;border-bottom:1px solid var(--line)}
+.shelf-brand-nav a{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:8px 18px;border:1px solid #82937c;border-radius:6px;color:var(--ink);background:var(--bg);text-decoration:none;font:inherit;font-size:.9rem}
+.shelf-brand-nav a:hover{text-decoration:underline;background:var(--paper)}
+.shelf-brand-nav a:focus-visible{outline:3px solid #779984;outline-offset:2px}
+#shelf>.shelf-heading{margin:22px 0 4px;font-size:1.2rem;font-weight:normal;letter-spacing:.12em}
+#shelf>.shelf-instruction{margin:0;color:var(--muted);font-size:.85rem}
+#shelf #bookList{margin-top:14px;border-bottom-color:#8b776067}
+@media(max-width:650px){
+ #shelf{padding:14px;max-height:94dvh}
+ .shelf-brand-banner{height:auto;aspect-ratio:2.8/1;object-fit:cover}
+ .shelf-brand-intro{gap:10px;padding:12px 0}
+ .shelf-brand-icon{width:54px;height:54px}
+ .shelf-brand-intro h2{font-size:1.1rem}
+ .shelf-brand-intro p{font-size:.85rem}
+ .shelf-brand-nav{gap:6px;padding-bottom:12px}
+ .shelf-brand-nav a{flex:1 1 auto;padding:7px 10px;font-size:.85rem}
+ #shelf>.shelf-heading{margin-top:15px}
+}
+
 </style><style>
 [data-analytics-controls]{font-size:0.86rem;line-height:1.6;margin:12px 0;color:inherit;}
 [data-analytics-controls] summary{cursor:pointer;text-decoration:underline;text-underline-offset:3px;}
@@ -65,7 +94,22 @@
 </style><script defer src="analytics.js"></script></head><body data-color="cream">
 <header><h1 id="heading">小さな書斎</h1><div class="tools"><button id="shelfButton">本棚</button><button id="currentContents">目次</button><details id="readingSettings"><summary>設定</summary><div class="settings-panel"><select id="size" aria-label="文字サイズ"><option value="20">文字 小</option><option value="24" selected>文字 中</option><option value="28">文字 大</option><option value="32">文字 特大</option></select><select id="color" aria-label="背景の色"><option value="cream">背景 クリーム</option><option value="white">背景 白</option><option value="green">背景 薄緑</option><option value="night">背景 夜</option></select><button id="finish">しおりを挟んで終了</button></div></details></div></header>
 <main class="book-area"><div class="paper" id="paper"><article id="reader" tabindex="0" aria-label="小説本文"></article></div></main><footer><button id="next">← 次のページ</button><div class="info"><small id="position" aria-live="polite"></small><br><small id="saved" aria-live="polite"></small><br><button id="nextChapter" hidden>次の章へ →</button></div><button id="prev">前のページ →</button></footer><p class="hint"><small>←キーで次へ・→キーで前へ ／ 携帯は右へスワイプで次へ</small></p>
-<dialog id="shelf"><h2>小さな書斎</h2><p class="notice">すがおもといの小説・朗読作品集。表紙を選んで、本を開いてください。</p><div data-analytics-controls></div><div class="shelf-list" id="bookList"></div><details class="seo-links"><summary>作品紹介ページ（あらすじ・読みどころ）</summary><ul><li><a href="works/baikamo.html">バイカモの白い花が咲く頃</a></li><li><a href="works/kinmokusei.html">キンモクセイが香る庭</a></li><li><a href="works/yakusoku.html">十五年目の約束</a></li><li><a href="works/fujisan.html">富士に初雪が降る頃に</a></li><li><a href="works/karin.html">花梨の香り</a></li><li><a href="works/karin2.html">花梨の香りⅡ ― 守るべきもの ―</a></li><li><a href="works/karin3.html">花梨の香りⅢ　帰る坂道</a></li></ul></details><div class="row"><button id="closeShelf">読書に戻る</button></div></dialog>
+<dialog id="shelf" aria-label="小さな書斎の本棚">
+<section class="shelf-brand" aria-label="小さな書斎">
+  <img class="shelf-brand-banner" src="shosai-banner.png" alt="小さな書斎　すがおもといの小説・朗読作品集">
+  <div class="shelf-brand-intro">
+    <img class="shelf-brand-icon" src="shosai-icon.png" alt="" width="74" height="74">
+    <div><h2>小さな書斎へようこそ</h2><p>あなたの心に、小さな物語が届きますように。</p></div>
+  </div>
+  <nav class="shelf-brand-nav" aria-label="作品とSNS">
+    <a href="#bookList">作品一覧</a>
+    <a href="https://www.youtube.com/@m_sugao0920" target="_blank" rel="noopener noreferrer">YouTube</a>
+    <a href="https://x.com/m_sugao0920" target="_blank" rel="noopener noreferrer">X（作品情報）</a>
+  </nav>
+</section>
+<h2 class="shelf-heading">作品一覧</h2>
+<p class="shelf-instruction">表紙を選んで、本を開いてください。</p>
+<div class="shelf-list" id="bookList"></div><div data-analytics-controls></div><details class="seo-links"><summary>作品紹介ページ（あらすじ・読みどころ）</summary><ul><li><a href="works/baikamo.html">バイカモの白い花が咲く頃</a></li><li><a href="works/kinmokusei.html">キンモクセイが香る庭</a></li><li><a href="works/yakusoku.html">十五年目の約束</a></li><li><a href="works/fujisan.html">富士に初雪が降る頃に</a></li><li><a href="works/karin.html">花梨の香り</a></li><li><a href="works/karin2.html">花梨の香りⅡ ― 守るべきもの ―</a></li><li><a href="works/karin3.html">花梨の香りⅢ　帰る坂道</a></li></ul></details><div class="row"><button id="closeShelf">読書に戻る</button></div></dialog>
 <dialog id="contents"><button id="backShelf">← 本棚へ</button><div class="detail"><div id="detailCover"></div><div><h2 id="detailTitle"></h2><p class="notice" id="detailDescription"></p><div class="detail-actions"><button id="continueBook">続きを読む</button><button id="firstChapter">はじめから読む</button></div><div id="detailPromo"></div></div></div><div data-analytics-controls></div><details id="introDetails" class="intro-details"><summary>あらすじ・読みどころを見る</summary><section id="bookIntroduction" class="book-introduction" aria-label="作品紹介"></section></details><h3>目次</h3><ol class="chapter-list" id="chapterList"></ol><button id="closeContents">閉じて読書に戻る</button></dialog>
 <dialog id="finished"><h2 id="finishTitle">しおりを挟みました</h2><p id="finishMessage"></p><p class="notice">次回、同じ端末・同じブラウザで開くと続きから読めます。閲覧データを削除すると、しおりも消えます。</p><button id="resume">読書を続ける</button><button id="endShelf">本棚へ</button></dialog>
 <script>const PUBLISHED_BOOKS=[];</script>
