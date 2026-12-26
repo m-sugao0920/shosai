@@ -45,7 +45,7 @@
       if (parent && parent.lastElementChild !== container) parent.append(container);
       container.innerHTML = `<details ${wasOpen ? 'open' : ''}><summary>プライバシーポリシー・アクセス解析</summary>
         <div class="shosai-analytics-content"><p>「小さな書斎」では、読者数や人気の作品を把握し、サイト改善に役立てるため Google アナリティクスを利用しています。</p>
-        <p>日本からのアクセスでは解析用 Cookie を使用します。その他の地域では Cookie を使用しない測定情報が送信される場合があります。ページ閲覧、作品の読書開始、端末・ブラウザ、概略の地域、参照元、利用時間などが Google に送信され、統計として処理されます。広告用のシグナルは無効にしています。しおりはお使いの端末内に保存され、アクセス解析には送信しません。</p>
+        <p>日本からのアクセスでは解析用 Cookie を使用します。その他の地域では Cookie を使用しない測定情報が送信される場合があります。ページ閲覧、作品の目次・章の表示、紹介ビデオ・朗読リンクのクリック、読書画面の表示時間、端末・ブラウザ、概略の地域、参照元、利用時間などが Google に送信され、統計として処理されます。広告用のシグナルは無効にしています。しおりはお使いの端末内に保存され、アクセス解析には送信しません。読書画面の表示時間は、実際に読んでいる時間とは限りません。</p>
         <p><a href="https://policies.google.com/technologies/partner-sites?hl=ja" target="_blank" rel="noopener noreferrer">Google のサービスを使用するサイトから収集した情報の Google による利用</a> ・ <a href="https://policies.google.com/privacy?hl=ja" target="_blank" rel="noopener noreferrer">Google のプライバシーポリシー</a></p>
         <p>この端末で解析を停止しても読書には影響しません。<a href="#analytics-preference" data-analytics-toggle>${stopped ? 'アクセス解析を再開する' : 'アクセス解析を停止する'}</a>（${stopped ? '停止中' : '停止していません'}）</p></div></details>`;
       container.querySelector('[data-analytics-toggle]').addEventListener('click', e => {e.preventDefault(); setStopped(!stopped);});
@@ -60,11 +60,13 @@
     }
   }
   function applyStopped(value) {
+    resetReadingClock();
     stopped = value;
     window[disableKey] = stopped || !live;
     if (stopped) clearCookies();
     else start();
     render();
+    syncReading();
   }
   function setStopped(value) {
     try { localStorage.setItem(key, value ? 'no' : 'yes'); } catch (_) {}
@@ -76,6 +78,64 @@
     counted.add(bookId);
     window.gtag('event', event);
   };
+  // Custom metrics: analytics is strictly isolated from reading/navigation.
+  const canMeasure = () => live && loaded && !stopped && typeof window.gtag === 'function';
+  function send(name, params) {
+    if (!canMeasure()) return false;
+    try { window.gtag('event', name, params); return true; } catch (_) { return false; }
+  }
+  function bookParams(bookId, bookTitle) {
+    if (!events.has(bookId)) return null;
+    return {book_id: bookId, book_title: String(bookTitle || '').slice(0,100)};
+  }
+  function chapterParams(ch) {
+    if (!ch || !ch.chapterId) return null;
+    const params = bookParams(ch.bookId, ch.bookTitle);
+    if (!params) return null;
+    return {...params, chapter_id: String(ch.chapterId).slice(0,100), chapter_title: String(ch.chapterTitle || '').slice(0,100)};
+  }
+  window.shosaiBookOpen = (id, title) => { const p = bookParams(id,title); if(p) send('shosai_book_open',p); };
+  window.shosaiVideoClick = (id, title) => { const p = bookParams(id,title); if(p) send('shosai_promo_click',p); };
+  window.shosaiAudioClick = ch => { const p = chapterParams(ch); if(p) send('shosai_audio_click',p); };
+
+  let reading = null, readingSince = null, remainder = 0, announced = false;
+  function resetReadingClock() { readingSince = null; remainder = 0; announced = false; }
+  function flushReading() {
+    if (readingSince === null || !reading) return;
+    const now = performance.now();
+    // Cap long gaps (e.g. a suspended computer or browser timer).
+    const elapsed = Math.min(35000, Math.max(0, now - readingSince)) + remainder;
+    readingSince = now;
+    const seconds = Math.floor(elapsed / 1000);
+    remainder = elapsed - seconds * 1000;
+    if (seconds > 0) send('shosai_reading_time', {...reading, reading_seconds:seconds});
+  }
+  function syncReading() {
+    const active = canMeasure() && reading && document.visibilityState === 'visible' && document.hasFocus() && !document.querySelector('dialog[open]');
+    if (!active) {
+      flushReading(); readingSince = null; return;
+    }
+    if (!announced) {
+      announced = send('shosai_chapter_open', reading);
+      if (announced) window.shosaiReadingStart(reading.book_id);
+    }
+    if (readingSince === null) readingSince = performance.now();
+  }
+  window.shosaiReadingContext = ch => {
+    flushReading();
+    resetReadingClock();
+    reading = chapterParams(ch);
+    syncReading();
+  };
+  // Preserve the existing privacy switch and pause timers whenever the reader is hidden.
+  const observer = new MutationObserver(syncReading);
+  document.querySelectorAll('dialog').forEach(el => observer.observe(el,{attributes:true,attributeFilter:['open']}));
+  document.addEventListener('visibilitychange',syncReading);
+  window.addEventListener('focus',syncReading);
+  window.addEventListener('blur',syncReading);
+  window.addEventListener('pagehide',()=>{flushReading();readingSince=null;});
+  window.addEventListener('pageshow',syncReading);
+  setInterval(()=>{syncReading();if(readingSince!==null)flushReading();},30000);
   window.addEventListener('storage', e => {
     if (e.key === key) applyStopped(e.newValue === 'no');
   });
